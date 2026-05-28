@@ -52,6 +52,8 @@ public class FourchanChanPerformer extends ChanPerformer {
 	private static final String CAPTCHA_DATA_KEY_PASS_COOKIE = "captchaPassCookie";
 
 	private static final String COOKIE_FOURCHAN_PASS = "4chan_pass";
+	private static final String CAPTCHA_FIELD_RECAPTCHA_RESPONSE = "g-recaptcha-response";
+	private static final String CAPTCHA_FIELD_TURNSTILE_RESPONSE = "cf-turnstile-response";
 
 	private final HashMap<String, Long> lastRulesUpdate = new HashMap<>();
 
@@ -561,6 +563,16 @@ public class FourchanChanPerformer extends ChanPerformer {
 	private static final String REQUIREMENT_BANNED = "banned";
 	private static final String REQUIREMENT_REPORT = "report";
 
+	private static void addCloudCaptchaResponse(MultipartEntity entity, String response) {
+		entity.add(CAPTCHA_FIELD_RECAPTCHA_RESPONSE, response);
+		entity.add(CAPTCHA_FIELD_TURNSTILE_RESPONSE, response);
+	}
+
+	private static void addCloudCaptchaResponse(UrlEncodedEntity entity, String response) {
+		entity.add(CAPTCHA_FIELD_RECAPTCHA_RESPONSE, response);
+		entity.add(CAPTCHA_FIELD_TURNSTILE_RESPONSE, response);
+	}
+
 	@SuppressWarnings("BusyWait")
 	@Override
 	public ReadCaptchaResult onReadCaptcha(ReadCaptchaData data) throws HttpException, InvalidResponseException {
@@ -836,7 +848,7 @@ public class FourchanChanPerformer extends ChanPerformer {
 				entity.add("t-challenge", data.captchaData.get(CaptchaData.CHALLENGE));
 				entity.add("t-response", data.captchaData.get(CaptchaData.INPUT));
 			} else if (FourchanChanConfiguration.CAPTCHA_TYPE_RECAPTCHA_2.equals(data.captchaType)) {
-				entity.add("g-recaptcha-response", data.captchaData.get(CaptchaData.INPUT));
+				addCloudCaptchaResponse(entity, data.captchaData.get(CaptchaData.INPUT));
 			}
 			captchaPassCookie = data.captchaData.get(CAPTCHA_DATA_KEY_PASS_COOKIE);
 		}
@@ -985,7 +997,7 @@ public class FourchanChanPerformer extends ChanPerformer {
 				entity.add("t-challenge", captchaData.get(CaptchaData.CHALLENGE));
 				entity.add("t-response", captchaData.get(CaptchaData.INPUT));
 			} else if (FourchanChanConfiguration.CAPTCHA_TYPE_RECAPTCHA_2.equals(captchaType)) {
-				entity.add("g-recaptcha-response", captchaData.get(CaptchaData.INPUT));
+				addCloudCaptchaResponse(entity, captchaData.get(CaptchaData.INPUT));
 			}
 			String fourchanPassCookie = getFourchanPassCookie(configuration, data.boardName);
 			HttpResponse response = new HttpRequest(uri, data).setPostMethod(entity)

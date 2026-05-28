@@ -12,6 +12,12 @@ Old extensions are placed under their own specific branch. It's planned to move 
 
 The resulting APK file will appear in `extensions/%CHAN_NAME%/build/outputs/apk` directory.
 
+### Build Fourchan APK with GitHub Actions
+
+The repository includes a dedicated **Build Fourchan APK** workflow. Open the workflow in GitHub Actions and run it manually with **Run workflow** to build an installable, debug-signed Fourchan extension APK.
+
+The generated APK is uploaded as the `DashchanFourchan-debug.apk` workflow artifact.
+
 ### Build Signed Binary
 
 You can create `keystore.properties` in the source code directory with the following properties:
