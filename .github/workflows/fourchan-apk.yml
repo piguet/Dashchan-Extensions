@@ -50,7 +50,7 @@ jobs:
         run: chmod +x gradlew
 
       - name: Build Fourchan debug APK
-        run: ./gradlew --no-daemon :extensions:fourchan:assembleDebug --stacktrace
+        run: ./gradlew :extensions:fourchan:assembleDebug
 
       - name: Verify generated APK signature
         run: |
